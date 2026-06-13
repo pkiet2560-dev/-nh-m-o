@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hệ Thống</title>
+    <style>
+        /* Tạo hiệu ứng nhấp nháy nền liên tục giữa Đen và Trắng cực nhanh */
+        @keyframes chopTatNen {
+            0% { background-color: black; }
+            50% { background-color: white; }
+            100% { background-color: black; }
+        }
+
+        /* Tạo hiệu ứng nhấp nháy màu chữ ngược lại để luôn đọc được chữ */
+        @keyframes chopTatChu {
+            0% { color: #ff0000; }
+            50% { color: black; }
+            100% { color: #ff0000; }
+        }
+
+        body {
+            background-color: #000000;
+            color: #ff0000;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+        }
+
+        #thongbao {
+            font-size: 32px;
+            text-align: center;
+            font-weight: bold;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        /* Lớp kích hoạt hiệu ứng chớp nháy mạnh (0.1 giây một lần) */
+        .kich-hoat-chop {
+            animation: chopTatNen 0.1s infinite;
+        }
+        .kich-hoat-chu {
+            animation: chopTatChu 0.1s infinite;
+        }
+    </style>
+</head>
+<body>
+
+<div id="thongbao">Chạm vào màn hình để bắt đầu...</div>
+
+<script>
+    function batDauHieuUng() {
+        // 1. Bật chế độ tràn toàn màn hình điện thoại khi chạm vào
+        if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+        } else if (document.documentElement.webkitRequestFullscreen) { /* Safari/iOS */
+            document.documentElement.webkitRequestFullscreen();
+        }
+
+        // 2. Kích hoạt hiệu ứng chớp nháy nền và chữ
+        document.body.classList.add("kich-hoat-chop");
+        document.getElementById("thongbao").classList.add("kich-hoat-chu");
+        document.getElementById("thongbao").innerText = "máy bạn đang bị hack";
+
+        // 3. Tự động tải lại (reload) trang sau 4 giây để lặp lại chu kỳ
+        setTimeout(() => {
+            window.location.reload();
+        }, 4000);
+    }
+
+    // Đăng ký sự kiện chạm màn hình
+    document.addEventListener('touchstart', batDauHieuUng, { passive: true });
+    document.addEventListener('click', batDauHieuUng);
+
+    // Tự động chạy lại hiệu ứng nếu trang vừa bị ép reload
+    window.onload = function() {
+        if (sessionStorage.getItem("da_chay") === "true") {
+            // Sau khi reload, kích hoạt ngay hiệu ứng chớp và đếm ngược tiếp
+            document.body.classList.add("kich-hoat-chop");
+            document.getElementById("thongbao").classList.add("kich-hoat-chu");
+            document.getElementById("thongbao").innerText = "máy bạn đang bị hack";
+            setTimeout(() => {
+                window.location.reload();
+            }, 4000);
+        } else {
+            sessionStorage.setItem("da_chay", "true");
+        }
+    };
+</script>
+
+</body>
+</html>
